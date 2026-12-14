@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physiklabor · Pendel und Akustik</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>Physiklabor</div>
+<nav aria-label="Versuche">
+<button id="pendel">Pendel</button><button id="messung">Messen</button><button id="diagramm">Diagramm</button>
+<button id="lab">Töne</button><button id="ear">Hörtest</button><button id="check">Quiz</button>
+</nav>
+</header>
+<section id="swing" hidden>
+<div class="row intro">
+<div><h1>Vom Pendel zur Kurve</h1><p>Wann ist die Kugel wieder ganz links? Folge dem orangefarbenen Punkt.</p></div>
+<button class="go" id="run">Loslassen</button>
+</div>
+<div class="scope">
+<div class="split">
+<div><b>Fadenpendel</b><canvas id="bob" role="img" aria-label="Kugel am Faden mit zwei Umkehrpunkten"></canvas></div>
+<div><b>Auslenkung in cm</b><canvas id="motion" role="img"></canvas></div>
+</div>
+<div class="summary">
+<div><span>Zeit</span><strong id="clock"></strong></div><div><span>Periodendauer T</span><strong class="violet" id="swingPeriod"></strong></div><div><span>Frequenz f</span><strong class="orange" id="swingFreq"></strong></div>
+</div></div>
+<div class="actions">
+<button id="rewind">Von vorn</button><button id="step">¼ Periode weiter</button><button id="slow" aria-pressed="false">Zeitlupe</button><span id="phase"></span>
+</div>
+<div class="controls">
+<div class="card"><div class="row"><label for="length">Fadenlänge</label><output id="lengthValue"></output></div><input id="length" type="range" min="20" max="100" step="5" value="60"><div class="labels"><span>20 cm</span><span>100 cm</span></div></div>
+<div class="card"><div class="row"><label for="mass">Masse</label><output id="massValue"></output></div><input id="mass" type="range" min="50" max="500" step="50" value="100"><div class="labels"><span>50 g</span><span>500 g</span></div></div>
+<div class="card"><div class="row"><label for="angle">Startwinkel</label><output id="angleValue"></output></div><input id="angle" type="range" min="2" max="12" value="10"><div class="labels"><span>2°</span><span>12°</span></div></div>
+</div>
+<p class="hint" id="finding">Drücke viermal auf „¼ Periode weiter“. In welcher Richtung passiert die Kugel jeweils die Mitte?</p>
+<div class="actions"><button id="measureThis">Dieses Pendel messen</button><button id="savePoint">Punkt im Diagramm speichern</button><span role="status" id="savedPoint"></span></div>
+<p class="tiny">Modell ohne Reibung für kleine Winkel. Wir messen vom Aufhängepunkt bis zur Kugelmitte. Der Graph zeigt den Weg entlang des Kreisbogens mit Vorzeichen. Jede Änderung startet den Versuch neu.</p>
+</section>
+<section id="meter" hidden>
+<div class="intro"><h1>Wie genau stoppst du?</h1><p id="measurementSource"></p></div>
+<div class="scope padding">
+<div class="row"><b>Anzahl der Perioden</b><div class="pair" id="periods"><button>1</button><button>10</button><button>30</button></div></div>
+<div class="row"><label for="error">Stoppfehler</label><output id="delay"></output></div>
+<input type="range" min="-30" max="30" value="20" id="error"><div class="labels"><span>zu früh</span><span>zu spät</span></div>
+<p id="calculation"></p>
+<div class="summary"><div><span>Gestoppt</span><strong id="total"></strong></div><div><span>T gemessen</span><strong class="violet" id="reading"></strong></div><div><span>Fehler je Periode</span><strong id="perError" class="orange"></strong></div></div>
+<div class="actions"><button id="record" class="go">Wert eintragen</button><button id="example">Beispiel laden</button><button id="clear">Leeren</button></div>
+</div>
+<div class="row intro"><h2>Deine Messreihe</h2><span id="seriesTitle"></span></div>
+<div class="scope padding">
+<div id="points" class="pair"></div><canvas id="numberline" role="img" aria-label="Messwerte auf dem Zahlenstrahl in Sekunden"></canvas>
+<div id="stats" aria-live="polite"></div></div>
+<p class="hint">Vergleiche bei +0,20 s eine mit zehn Perioden. Ändere danach nur den Stoppfehler und sammle drei Werte. Beim Wechsel der Periodenzahl beginnt eine neue Reihe.</p>
+</section>
+<section id="graph" hidden>
+<div class="intro"><h1>Messwerte lesen</h1><p>Eine Fadenlänge gehört zu einer Periodendauer. Beginne immer bei der gegebenen Zahl.</p></div>
+<div class="scope padding">
+<div id="dataTable"></div>
+<canvas id="plot" role="img" aria-label="Periodendauer über Fadenlänge"></canvas>
+<div id="directions" class="pair"><button>Länge gegeben</button><button>Zeit gegeben</button></div>
+<div class="row"><label id="given" for="probe">Fadenlänge</label><output id="probeValue"></output></div>
+<input id="probe" type="range" min="15" max="65" value="35">
+<div class="actions"><button id="reveal" class="go">Leseweg zeigen</button><strong id="result" aria-live="polite"></strong></div>
+</div>
+<p class="hint" id="readGuide"></p>
+<div class="actions"><button id="showPoints" aria-pressed="true">Eigene Punkte zeigen</button><button id="deletePoints">Eigene Punkte löschen</button></div>
+<p id="customPoints"></p>
+</section>
+<section id="questions" hidden>
+<div class="intro"><h1>Kannst du es erklären?</h1><p>Wähle deine Antwort. Nach jeder Aufgabe kannst du die Erklärung mit deiner Vermutung vergleichen.</p></div>
+<div class="scope padding">
+<div class="row"><strong class="violet" id="progress"></strong><strong id="score"></strong></div>
+<h2 id="question"></h2><div id="options"></div>
+<p class="hint" id="why" hidden aria-live="polite"></p>
+<button class="go" id="more" hidden>Weiter</button>
+</div>
+</section>
+<div id="soundLab" hidden>
+
+<section class="test" id="quiz" hidden>
+<h1>Was hat sich verändert?</h1>
+<p>Hör dir beide Töne an. Nur eine Einstellung ändert sich. Wie klingt der zweite Ton?</p>
+<div class="pair"><button class="go" id="listen"><i class="play"></i><span>Beide anhören</span></button><strong id="stage" aria-live="polite"></strong></div>
+<div class="pair" id="answers"><button>Höher</button><button>Tiefer</button><button>Lauter</button><button>Leiser</button></div>
+<p id="feedback" aria-live="polite"></p>
+<button id="next" style="margin-top:12px" hidden>Nächstes Paar</button>
+</section>
+<div id="message" role="alert"></div>
+<div class="row intro" id="intro">
+<div><h1>Töne hören und sehen</h1><p>Starte den Ton und bewege zuerst nur einen Regler.</p></div>
+<button class="go" id="play"><i class="play"></i><span>Ton starten</span></button>
+</div>
+<section class="scope" id="scope">
+<div class="row top"><b>Auslenkung</b><div class="key"><span class="violet">Periodendauer T</span><span class="orange">Amplitude A</span></div></div>
+<canvas id="wave" role="img"></canvas>
+<div class="summary">
+<div><span>Periodendauer T</span><strong id="period" class="violet"></strong></div>
+<div><span>In 4 ms</span><strong id="count"></strong></div>
+<div><span>Amplitude A</span><strong id="amplitude" class="orange"></strong></div>
+</div>
+</section>
+<div id="panel">
+<section class="controls">
+<div class="card">
+<div class="row"><label for="freq">Frequenz · Tonhöhe</label><output for="freq" id="hz"></output></div>
+<input type="range" id="freq" min="250" max="1500" step="10" value="500">
+<div class="labels"><span>tief</span><span>hoch</span></div>
+<p>Je höher die Frequenz, desto mehr Schwingungen passen in dieselbe Zeit.</p>
+</div>
+<div class="card">
+<div class="row"><label for="vol">Amplitude · Lautstärke</label><output for="vol" id="percent"></output></div>
+<input type="range" id="vol" min="0" max="100" step="5" value="50">
+<div class="labels"><span>stumm</span><span>laut</span></div>
+<p>Je größer die Amplitude, desto weiter reicht die Kurve von der Mittellinie nach oben und unten.</p>
+</div>
+</section>
+<div class="actions">
+<b>Vergleichen</b>
+<button id="a">A · 500 Hz · 100 %</button>
+<button id="b">B · 1 000 Hz · 50 %</button>
+<button id="reset">Zurücksetzen</button>
+</div>
+<div id="lesson"></div>
+<p class="tiny">Die Prozentzahl zeigt die relative Amplitude. Wie laut du den Ton hörst, hängt auch von deinem Gerät und deinem Gehör ab. Der Ton stoppt nach 12 Sekunden ohne Eingabe.</p>
+</div>
+</div>
+</main>
+<script src="sound.js"></script>
+<script src="experiments.js"></script>
+</body>
+</html>
